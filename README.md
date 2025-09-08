@@ -1,4 +1,4 @@
-LMS Backend (Express + TypeScript + Prisma + SQLite)
+LMS Backend (Express + TypeScript + Prisma + Postgres)
 
 Setup (local dev):
 1. cd lms-backend-final
