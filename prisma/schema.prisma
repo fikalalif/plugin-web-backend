@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  Enrollment Enrollment[]
+  Course     Course[]     @relation("MentorCourses")
+}
+
+enum Role {
+  ADMIN
+  MENTOR
+  TREASURER
+  MEMBER
+}
+
+model Course {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  subtitle    String?
+  description String?
+  coverUrl    String?
+  createdAt   DateTime @default(now())
+
+  // Relasi ke Mentor
+  mentorId String?
+  mentor   User?   @relation("MentorCourses", fields: [mentorId], references: [id], onDelete: Cascade)
+
+  // Relasi ke Category
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  // Relasi lain
+  syllabus    Syllabus[]
+  faqs        FAQ[]
+  discussions DiscussionThread[]
+  reviews     Review[]
+  enrollments Enrollment[]
+  materials   Material[] // <<-- baru
+}
+
+model Category {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  slug    String   @unique
+  courses Course[]
+}
+
+model Syllabus {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  content   String
+  order     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, order])
+}
+
+model FAQ {
+  id       String @id @default(cuid())
+  courseId String
+  question String
+  answer   String
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model DiscussionThread {
+  id        String   @id @default(cuid())
+  courseId  String
+  author    String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  courseId  String
+  user      String
+  rating    Int
+  text      String
+  createdAt DateTime @default(now())
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  location    String?
+  createdAt   DateTime @default(now())
+}
+
+model Enrollment {
+  id        String           @id @default(cuid())
+  courseId  String
+  userId    String
+  status    EnrollmentStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum EnrollmentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Material {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  content   String?
+  order     Int
+  fileUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, order])
+}
