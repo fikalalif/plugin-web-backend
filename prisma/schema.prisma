@@ -9,17 +9,23 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(MEMBER)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
+  id         String   @id @default(uuid())
+  name       String?
+  email      String?   @unique
+  password   String?   // nullable (kalau login Google, ga ada password)
+  provider   String?   // "google", "credentials", dll
+  providerId String?   // ID unik dari provider (misal sub dari JWT Google)
+  avatar     String?
+  role       Role      @default(MEMBER)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @default(now()) @updatedAt
 
   Enrollment Enrollment[]
   Course     Course[]     @relation("MentorCourses")
+
+  @@unique([provider, providerId])
 }
+
 
 enum Role {
   ADMIN
